@@ -50,7 +50,7 @@ spec:
         - name: ENABLE_GEORCHESTRA_HEADER
           value: 'true'
         {{- with $webapp.extraEnv }}
-          {{- toYaml . | nindent 10 }}
+          {{- toYaml . | nindent 8 }}
         {{- end }}
         resources:
           {{- toYaml $webapp.resources | nindent 10 }}
