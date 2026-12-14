@@ -225,6 +225,12 @@ airflow:
         memory: 1Gi
       limits:
         memory: 5Gi
+    # The airflow image has no `hostname` binary, used by the chart's default probe
+    livenessProbe:
+      command:
+        - sh
+        - -c
+        - CONNECTION_CHECK_MAX_COUNT=0 exec /entrypoint python -m celery --app airflow.providers.celery.executors.celery_executor.app inspect ping -d celery@$HOSTNAME
     celery:
       persistence:
         enabled: true
