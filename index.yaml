@@ -115,6 +115,21 @@ entries:
   datafeeder:
   - apiVersion: v2
     appVersion: 1.0.0
+    created: "2026-12-14T08:47:16.148117788Z"
+    dependencies:
+    - condition: airflow.enabled
+      name: airflow
+      repository: https://airflow.apache.org
+      version: 1.19.0
+    description: A Helm chart for deploying Datafeeder-python
+    digest: 73cc2866d520b614d04643ae492f67f70ec6ff073842a02e085480b36a21624d
+    name: datafeeder
+    type: application
+    urls:
+    - https://github.com/georchestra/helm-charts/releases/download/datafeeder-0.1.9/datafeeder-0.1.9.tgz
+    version: 0.1.9
+  - apiVersion: v2
+    appVersion: 1.0.0
     created: "2026-12-14T08:33:13.736613308Z"
     dependencies:
     - condition: airflow.enabled
@@ -4962,4 +4977,4 @@ entries:
     urls:
     - https://github.com/georchestra/helm-charts/releases/download/maelstro-0.2.0/maelstro-0.2.0.tgz
     version: 0.2.0
-generated: "2026-12-14T08:33:13.737153087Z"
+generated: "2026-12-14T08:47:16.148490107Z"
