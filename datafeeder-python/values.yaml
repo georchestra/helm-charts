@@ -87,6 +87,9 @@ backend:
       url: ""
       username: admin
       password: change-me
+    ai:
+      # optional, exposed as AI_API_KEY to the backend
+      apiKey: ""
 
 frontend:
   enabled: true
