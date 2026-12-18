@@ -327,6 +327,22 @@ airflowDbCleanup:
     limits:
       memory: 512Mi
 
+# Keeps only the last finished runs of process_dag per integrity link and of each ingestion_* DAG.
+# Uses the metadata DB connection of airflowDbCleanup.
+airflowDagRunsPrune:
+  enabled: true
+  schedule: "0 * * * *"
+  keepProcessDagRuns: 20
+  keepIngestionDagRuns: 1
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 512Mi
+
 volumes:
   storage_class_name: default
   airflow_logs:
