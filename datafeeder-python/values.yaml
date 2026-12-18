@@ -319,6 +319,7 @@ airflowDbCleanup:
     - >-
       airflow db clean
       --clean-before-timestamp=$(date -d '1 year ago' +%Y-%m-%dT%H:%M:%S+00:00)
+      --skip-archive
       -y
   resources:
     requests:
