@@ -1,0 +1,72 @@
+{{- if .Values.airflowDagRunsPrune.enabled }}
+{{- $cronjob := .Values.airflowDagRunsPrune }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "datafeeder-python.fullname" . }}-airflow-dag-runs-prune
+  labels:
+    {{- include "datafeeder-python.labels" . | nindent 4 }}
+spec:
+  schedule: {{ $cronjob.schedule | quote }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: {{ $cronjob.successfulJobsHistoryLimit }}
+  failedJobsHistoryLimit: {{ $cronjob.failedJobsHistoryLimit }}
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          {{- with .Values.imagePullSecrets }}
+          imagePullSecrets:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          containers:
+          - name: airflow-dag-runs-prune
+            image: "{{ .Values.airflow.images.airflow.repository }}:{{ .Values.airflow.images.airflow.tag }}"
+            imagePullPolicy: {{ .Values.airflow.images.airflow.pullPolicy }}
+            command:
+              - python
+              - -c
+              - |
+                import os
+                from sqlalchemy import text
+                from airflow.settings import engine
+
+                runs_to_delete = text("""
+                    SELECT id FROM (
+                        SELECT id, dag_id, row_number() OVER (
+                            PARTITION BY dag_id, CASE WHEN dag_id = 'process_dag' THEN split_part(run_id, '_', 1) END
+                            ORDER BY run_after DESC
+                        ) AS rank
+                        FROM dag_run
+                        WHERE (dag_id = 'process_dag' OR starts_with(dag_id, 'ingestion_'))
+                          AND state IN ('success', 'failed')
+                    ) runs
+                    WHERE rank > CASE WHEN dag_id = 'process_dag' THEN :keep_process ELSE :keep_ingestion END
+                """)
+                with engine.connect() as conn:
+                    ids = conn.scalars(runs_to_delete, {
+                        "keep_process": int(os.environ["KEEP_PROCESS_DAG_RUNS"]),
+                        "keep_ingestion": int(os.environ["KEEP_INGESTION_DAG_RUNS"]),
+                    }).all()
+                for start in range(0, len(ids), 1000):
+                    with engine.begin() as conn:
+                        conn.execute(text("DELETE FROM dag_run WHERE id = ANY(:ids)"), {"ids": ids[start:start + 1000]})
+                print(f"Deleted {len(ids)} dag runs")
+            env:
+            - name: KEEP_PROCESS_DAG_RUNS
+              value: {{ $cronjob.keepProcessDagRuns | quote }}
+            - name: KEEP_INGESTION_DAG_RUNS
+              value: {{ $cronjob.keepIngestionDagRuns | quote }}
+            - name: AIRFLOW__DATABASE__SQL_ALCHEMY_CONN
+              valueFrom:
+                secretKeyRef:
+                  {{- with .Values.airflowDbCleanup }}
+                  name: {{ .connectionSecretName | default (printf "%s-metadata" $.Release.Name) }}
+                  key: {{ .connectionSecretKey | default "connection" }}
+                  {{- end }}
+            {{- with $cronjob.resources }}
+            resources:
+              {{- toYaml . | nindent 14 }}
+            {{- end }}
+{{- end }}

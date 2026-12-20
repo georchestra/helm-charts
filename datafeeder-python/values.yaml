@@ -87,6 +87,9 @@ backend:
       url: ""
       username: admin
       password: change-me
+    ai:
+      # optional, exposed as AI_API_KEY to the backend
+      apiKey: ""
 
 frontend:
   enabled: true
@@ -222,6 +225,12 @@ airflow:
         memory: 1Gi
       limits:
         memory: 5Gi
+    # The airflow image has no `hostname` binary, used by the chart's default probe
+    livenessProbe:
+      command:
+        - sh
+        - -c
+        - CONNECTION_CHECK_MAX_COUNT=0 exec /entrypoint python -m celery --app airflow.providers.celery.executors.celery_executor.app inspect ping -d celery@$HOSTNAME
     celery:
       persistence:
         enabled: true
@@ -309,8 +318,25 @@ airflowDbCleanup:
     - -c
     - >-
       airflow db clean
-      --clean-before-timestamp=$(date -d '1 year ago' +%Y-%m-%dT%H:%M:%S+00:00)
+      --clean-before-timestamp=$(date -d '10 day ago' +%Y-%m-%dT%H:%M:%S+00:00)
+      --skip-archive
       -y
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 512Mi
+
+# Keeps only the last finished runs of process_dag per integrity link and of each ingestion_* DAG.
+# Uses the metadata DB connection of airflowDbCleanup.
+airflowDagRunsPrune:
+  enabled: true
+  schedule: "0 * * * *"
+  keepProcessDagRuns: 20
+  keepIngestionDagRuns: 1
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
   resources:
     requests:
       cpu: 100m
