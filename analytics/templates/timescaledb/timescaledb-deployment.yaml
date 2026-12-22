@@ -1,5 +1,8 @@
 {{- $webapp := .Values.timescaledb -}}
 {{- if $webapp.builtin -}}
+{{- if and $webapp.extensionUpdate.enabled $webapp.lifecycle -}}
+{{- fail "timescaledb.extensionUpdate.enabled cannot be combined with timescaledb.lifecycle" -}}
+{{- end -}}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -51,9 +54,69 @@ spec:
           imagePullPolicy: {{ $webapp.image.pullPolicy }}
           securityContext:
             {{- toYaml $webapp.securityContext | nindent 12 }}
+          {{- if $webapp.extensionUpdate.enabled }}
+          lifecycle:
+            postStart:
+              exec:
+                command:
+                  - /bin/bash
+                  - -ec
+                  - |
+                    deadline=$((SECONDS + {{ $webapp.extensionUpdate.timeoutSeconds }}))
+                    retry_interval={{ $webapp.extensionUpdate.retryIntervalSeconds }}
+                    export PGPASSWORD="$POSTGRES_PASSWORD"
+
+                    wait_for_extension() {
+                      database="$1"
+                      while true; do
+                        state=$(psql -X -w -At \
+                          -U "$POSTGRES_USER" -d "$database" \
+                          -c "SELECT installed.extversion || '|' || available.default_version FROM pg_extension installed JOIN pg_available_extensions available ON available.name = installed.extname WHERE installed.extname = 'timescaledb'" \
+                          2>/dev/null || true)
+                        if [ -n "$state" ]; then
+                          echo "TimescaleDB extension found in $database: $state"
+                          return
+                        fi
+                        if [ "$SECONDS" -ge "$deadline" ]; then
+                          echo "Timed out waiting for the TimescaleDB extension in $database" >&2
+                          exit 1
+                        fi
+                        sleep "$retry_interval"
+                      done
+                    }
+
+                    update_extension() {
+                      database="$1"
+                      while ! psql -X -w -v ON_ERROR_STOP=1 \
+                        -U "$POSTGRES_USER" -d "$database" \
+                        -c "ALTER EXTENSION timescaledb UPDATE;"; do
+                        if [ "$SECONDS" -ge "$deadline" ]; then
+                          echo "Timed out updating the TimescaleDB extension in $database" >&2
+                          exit 1
+                        fi
+                        sleep "$retry_interval"
+                      done
+                      current=$(psql -X -w -At \
+                        -U "$POSTGRES_USER" -d "$database" \
+                        -c "SELECT installed.extversion || '|' || available.default_version FROM pg_extension installed JOIN pg_available_extensions available ON available.name = installed.extname WHERE installed.extname = 'timescaledb'")
+                      installed=${current%%|*}
+                      available=${current#*|}
+                      if [ "$installed" != "$available" ]; then
+                        echo "TimescaleDB extension mismatch in $database: installed=$installed available=$available" >&2
+                        exit 1
+                      fi
+                      echo "TimescaleDB extension ready in $database: $installed"
+                    }
+
+                    for database in "$POSTGRES_DB" template1; do
+                      wait_for_extension "$database"
+                      update_extension "$database"
+                    done
+          {{- else }}
           {{- with $webapp.lifecycle }}
           lifecycle:
             {{- toYaml . | nindent 12 }}
+          {{- end }}
           {{- end }}
           ports:
             - name: postgresql

@@ -21,6 +21,13 @@ timescaledb:
     tag: 2.26.1-pg18
     # pullPolicy is the image pull policy.
     pullPolicy: IfNotPresent
+  # Upgrade the installed TimescaleDB extension to the version shipped by the
+  # container image before the database pod becomes Ready. This is opt-in
+  # because extension upgrades are irreversible and require a PVC backup.
+  extensionUpdate:
+    enabled: false
+    timeoutSeconds: 300
+    retryIntervalSeconds: 2
   auth:
     # existingSecret is the name of an existing secret containing database credentials.
     # If set, it will replace the auth settings below.
@@ -82,7 +89,8 @@ timescaledb:
   affinity: {}
   # podAnnotations is the annotations to add to the pod.
   podAnnotations: {}
-  # lifecycle is the lifecycle hooks for the container.
+  # lifecycle is the lifecycle hooks for the container. It cannot be combined
+  # with extensionUpdate.enabled because both configure postStart.
   lifecycle: {}
   # extraEnv is additional environment variables for the container.
   extraEnv: []
