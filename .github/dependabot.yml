@@ -12,6 +12,10 @@ updates:
     directory: "/datadirsync"
     schedule:
       interval: "weekly"
+  - package-ecosystem: "helm"
+    directory: "/ws-header"
+    schedule:
+      interval: "weekly"
   - package-ecosystem: github-actions
     directory: /
     schedule:

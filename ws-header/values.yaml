@@ -1,0 +1,37 @@
+image:
+  repository: georchestra/ws-header
+  tag: latest
+
+replicaCount: 1
+
+nameOverride: ""
+fullnameOverride: ""
+
+# Files served under /config/, next to header.js
+files: {}
+  # config.json: |
+  #   { "config": { "stylesheet": "/config/georchestra.css" } }
+  # georchestra.css: |
+  #   header { --georchestra-header-primary: #e20714; }
+
+# Routes only header.js and the files above, the rest of /config/ can be served by another ingress
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  host: georchestra.example.org
+  tls: []
+  #  - secretName: georchestra-tls
+  #    hosts:
+  #      - georchestra.example.org
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 16Mi
+  limits:
+    memory: 64Mi
+
+nodeSelector: {}
+
+tolerations: []
