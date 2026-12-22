@@ -48,6 +48,9 @@ jobs:
       - name: Run chart-testing (lint)
         run: ct lint --validate-maintainers=false --chart-dirs . --check-version-increment=false --target-branch ${{ github.event.repository.default_branch }}
 
+      - name: Test Analytics TimescaleDB extension update rendering
+        run: analytics/tests/render-extension-update.sh
+
       - name: Validate the Kubernetes manifest with yannh/kubeconform
         run: |
           # sometimes it fail to download the binary
