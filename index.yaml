@@ -5007,4 +5007,15 @@ entries:
     urls:
     - https://github.com/georchestra/helm-charts/releases/download/maelstro-0.2.0/maelstro-0.2.0.tgz
     version: 0.2.0
-generated: "2026-12-18T14:46:50.266770769Z"
+  ws-header:
+  - apiVersion: v2
+    appVersion: latest
+    created: "2026-12-23T11:30:14.953084253Z"
+    description: A Helm chart for the geOrchestra header web component
+    digest: 245a0fd8a087642737d49e7fb7d394573a4b7034f5e192dcc498354a80b56d7b
+    name: ws-header
+    type: application
+    urls:
+    - https://github.com/georchestra/helm-charts/releases/download/ws-header-0.1.0/ws-header-0.1.0.tgz
+    version: 0.1.0
+generated: "2026-12-23T11:30:14.953824063Z"
