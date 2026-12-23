@@ -412,7 +412,7 @@ georchestra:
     image:
       repository: georchestra/exim
       pullPolicy: IfNotPresent
-      tag: "20251120"
+      tag: "20261202"
     extra_environment: []
     resources:
       requests:
