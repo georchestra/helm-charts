@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "ws-header.fullname" . }}
+  labels:
+    {{- include "ws-header.labels" . | nindent 4 }}
+spec:
+  ports:
+    - port: 8080
+      targetPort: http
+      name: http
+  selector:
+    {{- include "ws-header.selectorLabels" . | nindent 4 }}

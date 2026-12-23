@@ -7,6 +7,7 @@ Here is the list:
 - [Maelstro](./maelstro/): For deploying [Maelstro](https://github.com/georchestra/maelstro)
 - [datadirSync](./datadirsync/): For deploying [datadirsync-k8s-agent](https://github.com/georchestra/datadirsync-k8s-agent/).
 - [Gaia](./gaia/): For deploying [Gaia](https://github.com/georchestra/gaia)
+- [ws-header](./ws-header/): For deploying the [header](https://github.com/georchestra/header) web component
 
 # WARNING: New structure for the Helm charts
 
