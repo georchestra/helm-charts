@@ -155,7 +155,7 @@ georchestra:
         image:
           repository: docker.elastic.co/elasticsearch/elasticsearch
           pullPolicy: IfNotPresent
-          tag: "8.14.3"
+          tag: "9.6.0"
         service:
           annotations: {}
         tolerations: []
