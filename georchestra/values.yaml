@@ -177,7 +177,7 @@ georchestra:
         image:
           repository: docker.elastic.co/kibana/kibana
           pullPolicy: IfNotPresent
-          tag: "8.14.3"
+          tag: "9.6.0"
         service:
           annotations: {}
         tolerations: []
