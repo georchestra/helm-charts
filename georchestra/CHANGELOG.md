@@ -1,3 +1,7 @@
+# 1.25.0
+- GeoServer: mount an emptyDir on `/tmp/jetty` (`java.io.tmpdir`), where WFS and WCS exports are written, to reduce the risk of large exports filling the disk of the node. Its size is limited to 5Gi by default, configurable with `georchestra.webapps.geoserver.tmpDir.sizeLimit` (`""` for no limit).
+  WARNING: the GeoServer pod is evicted and recreated when the limit is exceeded (checked periodically by the kubelet, so usage can briefly go over it). Increase it if you allow larger exports.
+
 # 1.24.0
 - Add a NOTES.txt that warns, after install/upgrade, about every password still set to its chart default (LDAP admin, PostgreSQL users and superuser, geodata, datafeeder, GeoNetwork Elasticsearch, RabbitMQ password and Erlang cookie, Redis). Warning only, nothing fails.
 

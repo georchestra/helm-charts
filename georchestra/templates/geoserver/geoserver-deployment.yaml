@@ -180,6 +180,8 @@ spec:
             name: geoserver-datadir
           - mountPath: /mnt/geoserver_tiles
             name: geoserver-tiles
+          - mountPath: /tmp/jetty
+            name: geoserver-tmp
           {{- if $webapp.extra_volumeMounts }}
             {{ $webapp.extra_volumeMounts | toYaml | nindent 10 }}
           {{- end }}
@@ -227,6 +229,13 @@ spec:
       volumes:
       - name: georchestra-datadir
         emptyDir: {}
+      - name: geoserver-tmp
+        {{- if $webapp.tmpDir.sizeLimit }}
+        emptyDir:
+          sizeLimit: {{ $webapp.tmpDir.sizeLimit }}
+        {{- else }}
+        emptyDir: {}
+        {{- end }}
       - name: geoserver-tiles
         persistentVolumeClaim:
           claimName: {{ include "georchestra.storage.claimName" (list . "geoserver_tiles") }}

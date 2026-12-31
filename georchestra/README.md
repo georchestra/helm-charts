@@ -285,6 +285,20 @@ resources:
 
 **Note:** These are baseline recommendations. Production deployments should be tuned based on actual usage patterns, data volume, and traffic. Key components to monitor and adjust: GeoNetwork, Elasticsearch, GeoServer, Gateway, and the database.
 
+### GeoServer Temporary Directory
+
+GeoServer writes WFS (e.g. `SHAPE-ZIP`) and WCS exports to its temporary directory (`/tmp/jetty`) before sending them. It is an `emptyDir`, stored on the disk of the node and limited to `5Gi` by default, which suits test environments and production environments with low usage. Increase it if you allow larger or many simultaneous exports:
+
+```yaml
+georchestra:
+  webapps:
+    geoserver:
+      tmpDir:
+        sizeLimit: 20Gi # "" for no limit
+```
+
+The GeoServer pod is evicted and recreated when it exceeds this limit. To refuse or shorten large exports before that happens, also set limits in GeoServer: `maxInputMemory` and `maxOutputMemory` for WCS, `maxFeatures` for WFS.
+
 ## Additional Resources
 
 - [geOrchestra Documentation](https://docs.georchestra.org)

@@ -216,6 +216,15 @@ georchestra:
       # container extra volume. It should match an item from the extra_volumes.name
       # variable above.
       extra_volumeMounts: []
+      # Temporary directory of GeoServer (java.io.tmpdir, /tmp/jetty), stored in an emptyDir.
+      # WFS (e.g. SHAPE-ZIP) and WCS exports are written there before being sent to the client.
+      tmpDir:
+        # The pod is evicted (then recreated) when the directory grows over this size, so keep it
+        # above your largest legitimate exports, and below the free disk space of the node.
+        # Also limit the size of the exports in GeoServer itself (WFS maxFeatures, WCS
+        # maxInputMemory/maxOutputMemory). Set to "" for no limit.
+        # The default suits a production environment with low usage, see the README.
+        sizeLimit: 5Gi
       tolerations: []
       # registry_secret: default
       service:
