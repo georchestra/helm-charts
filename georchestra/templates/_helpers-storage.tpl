@@ -17,3 +17,17 @@ of the storage key (underscores are replaced with dashes):
 {{- $defaultName := printf "%s-%s" (include "georchestra.fullname" $root) (replace "_" "-" $key) -}}
 {{- default $defaultName $s.existingClaim -}}
 {{- end -}}
+
+{{/*
+georchestra.storage.annotations
+
+Returns the annotations of a chart-managed PersistentVolumeClaim, given its
+`georchestra.storage.<key>` block.
+
+`helm.sh/resource-policy: keep` tells Helm not to delete the PVC on uninstall or
+when the component is disabled. Helm only reads it as an annotation, not as a label.
+User-supplied annotations win on conflict.
+*/}}
+{{- define "georchestra.storage.annotations" -}}
+{{- merge (dict) (.annotations | default dict) (dict "helm.sh/resource-policy" "keep") | toYaml -}}
+{{- end -}}

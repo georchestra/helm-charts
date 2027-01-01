@@ -1,3 +1,7 @@
+# 1.25.1
+- PVCs: set `helm.sh/resource-policy: keep` as an annotation instead of a label. Helm ignores the label, so `helm uninstall`, or disabling a component, deleted its PVCs.
+  WARNING: these PVCs now remain after `helm uninstall`, delete them by hand if you no longer need the data. Upgrade to this version before disabling a component, not in the same `helm upgrade`. To get the former behaviour for a volume, set its `helm.sh/resource-policy` annotation to `delete`.
+
 # 1.25.0
 - GeoServer: mount an emptyDir on `/tmp/jetty` (`java.io.tmpdir`), where WFS and WCS exports are written, to reduce the risk of large exports filling the disk of the node. Its size is limited to 5Gi by default, configurable with `georchestra.webapps.geoserver.tmpDir.sizeLimit` (`""` for no limit).
   WARNING: the GeoServer pod is evicted and recreated when the limit is exceeded (checked periodically by the kubelet, so usage can briefly go over it). Increase it if you allow larger exports.

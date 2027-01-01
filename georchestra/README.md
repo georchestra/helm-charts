@@ -160,6 +160,10 @@ georchestra:
 
 The same `labels` / `annotations` keys are supported under `rabbitmq.storage`.
 
+The PVCs listed above have the annotation `helm.sh/resource-policy: keep`: Helm does not
+delete them on `helm uninstall` or when a component is disabled. Delete them by hand if
+you no longer need the data. To let Helm delete a PVC, set this annotation to `delete`.
+
 ### Database
 
 The chart includes a PostgreSQL database by default, or you can use an external database:
