@@ -25,7 +25,7 @@ Insert service host environment variables
 - name: DATAHUB_HOST
   value: "datahub-datahub-svc"
 - name: ES_HOST
-  value: "{{ .Values.elasticsearch.host | default (include "georchestra.fullname" .) }}-gn4-elasticsearch-svc"
+  value: "{{ .Values.elasticsearch.host | default (printf "%s-gn4-elasticsearch-svc" (include "georchestra.fullname" .)) }}"
 - name: ES_PORT
   value: "{{ .Values.elasticsearch.port | default 9200 }}"
 - name: KB_HOST

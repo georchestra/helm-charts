@@ -60,7 +60,11 @@ spec:
           - name: ES_PASSWORD
             valueFrom:
               secretKeyRef:
+                {{- if .Values.elasticsearch.host }}
+                name: {{ include "georchestra.fullname" . }}-external-elasticsearch-secret
+                {{- else }}
                 name: {{ include "georchestra.fullname" . }}-gn4-elasticsearch-secret
+                {{- end }}
                 key: password
           {{- if $webapp.extra_environment }}
           {{- $webapp.extra_environment | toYaml | nindent 10 }}

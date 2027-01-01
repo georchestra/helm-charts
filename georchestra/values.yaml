@@ -472,8 +472,9 @@ ldap:
 
 # When using external ElasticSearch
 # Set parameters used by the apps (only geonetwork for now)
+# and set georchestra.webapps.geonetwork.elasticsearch.enabled to false
 elasticsearch: {}
-  # host: myhost
+  # host: myhost  # full host name, used as is
   # port: myport
   # username: myusername
   # password: mypassword

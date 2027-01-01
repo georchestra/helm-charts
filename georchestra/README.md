@@ -189,6 +189,23 @@ ldap:
   # host: "external-ldap"  # Optional: use external LDAP
 ```
 
+### External Elasticsearch
+
+GeoNetwork can use an external Elasticsearch instead of the one installed by the chart:
+
+```yaml
+elasticsearch:
+  host: my-elasticsearch.example.org
+  port: 9200
+  username: elastic
+  password: changeme
+georchestra:
+  webapps:
+    geonetwork:
+      elasticsearch:
+        enabled: false
+```
+
 ### RabbitMQ
 
 RabbitMQ can be enabled for event-driven architectures related to Console and Gateway:
